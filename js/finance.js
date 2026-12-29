@@ -12,7 +12,7 @@
     cripples: { label: 'Cripples', one: 'cripple sale', unit: 'CRIPPLES' },
     culls: { label: 'Cull sows & boars', one: 'cull sale', unit: 'SOWS' },
   };
-  const INCOME = '#2f56d6'; const EXPENSE = '#d97a1e';
+  const INCOME = '#1f9d55'; const EXPENSE = '#b91c1c'; // green and red, checked to stay apart for colour-blind eyes
   // record kinds in the finance store that hold money (pigs moved to Finisher are kept there too)
   const MONEY = new Set(['exp', 'inc']);
 
@@ -170,7 +170,7 @@
     upload: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
     download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -207,7 +207,7 @@
         h('div.fin-actions',
           h('button.fin-btn.solid', { type: 'button', onclick: () => bulkExpenses(render) }, ico('plus'), 'Expense'),
           h('button.fin-btn.solid', { type: 'button', onclick: () => bulkIncome(render) }, ico('plus'), 'Income'),
-          h('button.fin-btn.icon', { type: 'button', title: 'Print the finance report (or save it as a PDF)', 'aria-label': 'Print the finance report', onclick: () => (view.tab === 'history' ? ui().printPreview(current.printTitle, current.printNode()) : printReport(view.year, view.tab, current)) }, ico('print')),
+          h('button.fin-btn.icon', { type: 'button', title: 'Print the finance report (or save it as a PDF)', 'aria-label': 'Print the finance report', onclick: () => printReport(view.year, view.tab, current) }, ico('print')),
           h('button.fin-btn.icon', { type: 'button', title: 'Export to Excel (CSV)', 'aria-label': 'Export to Excel (CSV)', onclick: () => exportTab() }, ico('download')),
           h('button.fin-btn.icon', { type: 'button', title: 'Finance settings', 'aria-label': 'Finance settings', onclick: () => settingsDialog(render) }, ico('gear'))));
       tabs.innerHTML = '';
@@ -257,8 +257,8 @@
 
     wrap.appendChild(h('section.fin-kpis',
       kpi('Balance', money(s.balance, 0), h('span', s.income ? `Profit ${pct(s.margin)} of income` : 'No income yet'), s.balance >= 0 ? '.hero' : '.hero.neg'),
-      kpi('Income', money(s.income, 0), sub(s.income, p && p.income, true)),
-      kpi('Expenses', money(s.expense, 0), sub(s.expense, p && p.expense, false)),
+      kpi('Income', money(s.income, 0), sub(s.income, p && p.income, true), '.inc'),
+      kpi('Expenses', money(s.expense, 0), sub(s.expense, p && p.expense, false), '.exp'),
       kpi('Hogs shipped', n(s.shipped), sub(s.shipped, p && p.shipped, true, hasPrev ? '' : 'Hog sales and cripples')),
       kpi('Profit / hog', money(s.profitPerHog), sub(s.profitPerHog, p && p.profitPerHog, true)),
       kpi('Feed cost / hog', money(s.feedPerHog), sub(s.feedPerHog, p && p.feedPerHog, false, hasPrev ? '' : `${money(s.feedCost, 0)} feed in total`)),
@@ -271,10 +271,10 @@
       monthChart(s.months));
     const catCard = h('section.fin-card',
       h('div.fin-card-head', h('h2', 'Expense'), h('span.fin-muted', `${money(s.expense, 0)} in ${s.nExp} bill${s.nExp === 1 ? '' : 's'}`)),
-      barList(s.byCat.map((c) => ({ label: c.name, value: c.total, tag: c.feed ? 'feed' : '', onClick: () => { view.tab = 'exp'; view.exp = { month: '', cat: String(c.code), company: '', q: '' }; render(); } })), s.expense));
+      barList(s.byCat.map((c) => ({ label: c.name, value: c.total, tag: c.feed ? 'feed' : '', onClick: () => { view.tab = 'exp'; view.exp = { month: '', cat: String(c.code), company: '', q: '' }; render(); } })), s.expense, undefined, EXPENSE));
     const incCard = h('section.fin-card',
       h('div.fin-card-head', h('h2', 'Income'), h('span.fin-muted', `${money(s.income, 0)} from ${s.nInc} cheque${s.nInc === 1 ? '' : 's'}`)),
-      barList(Object.entries(STREAMS).map(([k, st]) => ({ label: st.label, value: s.streams[k].total, note: `${n(s.streams[k].head)} head`, onClick: () => { view.tab = 'inc'; view.stream = k; render(); } })).filter((x) => x.value), s.income),
+      barList(Object.entries(STREAMS).map(([k, st]) => ({ label: st.label, value: s.streams[k].total, note: `${n(s.streams[k].head)} head`, onClick: () => { view.tab = 'inc'; view.stream = k; render(); } })).filter((x) => x.value), s.income, undefined, INCOME),
       h('div.fin-mini-grid',
         mini('Average $ / hog sold', money(s.hog.perHog)), mini('Average weight', Number.isFinite(s.hog.avgWt) ? n(s.hog.avgWt, 1) + ' kg' : ''), mini('Average index', n(s.hog.index, 1)),
         mini('Average price', s.hog.price ? money(s.hog.price, 3) + ' / kg' : ''), mini('Income / sow / year', s.sows ? money(s.incomePerSow, 0) : ''), mini('Hogs / sow / year', s.sows ? n(s.shippedPerSow, 1) : '')));
@@ -342,8 +342,8 @@
 
     wrap.appendChild(h('section.fin-kpis',
       kpi(`Balance ${span}`, money(T.balance, 0), h('span', `Profit ${pct(T.balance / T.income)} of income`), T.balance >= 0 ? '.hero' : '.hero.neg'),
-      kpi('Income', money(T.income, 0), `${ys.length} year${ys.length === 1 ? '' : 's'} on file`),
-      kpi('Expenses', money(T.expense, 0), `${money(T.feed, 0)} of it feed`),
+      kpi('Income', money(T.income, 0), `${ys.length} year${ys.length === 1 ? '' : 's'} on file`, '.inc'),
+      kpi('Expenses', money(T.expense, 0), `${money(T.feed, 0)} of it feed`, '.exp'),
       kpi('Hogs shipped', n(T.shipped), `${n(T.shipped / ys.length)} a year on average`),
       kpi('Profit / hog', money(T.balance / T.shipped), 'all years together'),
       kpi('Feed cost / hog', money(T.feed / T.shipped), 'all years together'),
@@ -502,12 +502,12 @@
     return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
   }
   /** Horizontal bars: label, bar, amount and share of the total. */
-  function barList(items, total, fmt = (v) => money(v, 0)) {
+  function barList(items, total, fmt = (v) => money(v, 0), color = '') {
     if (!items.length) return h('p.fin-muted', 'Nothing yet.');
     const max = Math.max(...items.map((x) => x.value));
     return h('ul.fin-bars', items.map((x) => h('li', h('button', { type: 'button', onclick: x.onClick, title: `Show ${x.label}` },
       h('span.fb-l', x.label, x.tag ? h('em', x.tag) : null),
-      h('span.fb-track', h('span.fb-fill', { style: { width: Math.max(0.5, (x.value / max) * 100) + '%' } })),
+      h('span.fb-track', h('span.fb-fill', { style: { width: Math.max(0.5, (x.value / max) * 100) + '%', background: color || null } })),
       h('span.fb-v', fmt(x.value), h('small', x.note || pct(x.value / total)))))));
   }
 
@@ -1182,169 +1182,205 @@
   }
 
   /* ---------- Printed finance report (print, or Save as PDF in the print dialog) ---------- */
+  // Set like a printed financial statement: letterhead, a statement of income and expenses, hairline tables,
+  // a running footer with page numbers. Income prints green, expenses red, as on the screen.
   const REPORT_CSS = `
-@page { size: letter; margin: 14mm 13mm 16mm; }
+@page { size: letter; margin: 17mm 16mm 18mm; }
+@page wide { size: letter landscape; margin: 14mm 14mm 16mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #fff; }
-body { font: 10.5px/1.45 "Inter", "Segoe UI", Arial, sans-serif; color: #1f2a4a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 9.6pt/1.45 "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1b2233; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums lining-nums; }
 .fr-page { break-after: page; }
 .fr-page:last-child { break-after: auto; }
-.fr-band { background: #1d3fae; color: #fff; border-radius: 14px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.fr-band small { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: .8; font-weight: 700; }
-.fr-band h1 { margin: 4px 0 2px; font-size: 26px; line-height: 1.1; font-weight: 800; }
-.fr-band p { margin: 0; opacity: .9; font-size: 11.5px; }
-.fr-band .fr-meta { text-align: right; font-size: 10.5px; opacity: .9; }
-.fr-band .fr-meta b { display: block; font-size: 13px; opacity: 1; }
-.fr-run { display: flex; justify-content: space-between; color: #1d3fae; font-weight: 700; border-bottom: 2px solid #1d3fae; padding-bottom: 5px; margin-bottom: 12px; font-size: 11px; }
-.fr-run span:last-child { color: #5a6482; font-weight: 600; }
-.fr-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 14px 0; }
-.fr-kpi { border: 1.5px solid #dfe5f6; border-radius: 12px; padding: 10px 12px; }
-.fr-kpi span { display: block; color: #5a6482; font-size: 9.5px; text-transform: uppercase; letter-spacing: .8px; font-weight: 700; }
-.fr-kpi b { display: block; font-size: 19px; color: #1d3fae; margin: 2px 0 1px; font-variant-numeric: tabular-nums; }
-.fr-kpi em { font-style: normal; color: #5a6482; font-size: 9.5px; }
-.fr-kpi em .up { color: #1e8a4c; font-weight: 700; } .fr-kpi em .down { color: #c0392b; font-weight: 700; }
-.fr-kpi.hero { background: #1d3fae; border-color: #1d3fae; }
-.fr-kpi.hero span, .fr-kpi.hero em { color: #dbe4ff; } .fr-kpi.hero b { color: #fff; }
-.fr-kpi.hero.neg { background: #b03a2e; border-color: #b03a2e; }
-.fr-card { border: 1.5px solid #dfe5f6; border-radius: 12px; padding: 11px 14px 12px; margin-bottom: 11px; break-inside: avoid; }
-.fr-card h2 { margin: 0 0 8px; font-size: 13.5px; color: #1d3fae; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.fr-card h2 small { font-size: 10px; color: #5a6482; font-weight: 600; }
-.fr-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
-.fr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-.fr-bars { list-style: none; margin: 0; padding: 0; }
-.fr-bars li { display: grid; grid-template-columns: 34% 1fr auto; gap: 7px; align-items: center; padding: 3px 0; }
-.fr-bars .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fr-bars .t { height: 8px; background: #eef1fa; border-radius: 4px; overflow: hidden; }
-.fr-bars .f { display: block; height: 100%; border-radius: 4px; }
-.fr-bars .v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
-.fr-bars .v small { display: block; font-weight: 500; color: #5a6482; font-size: 9px; }
-.fr-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
-.fr-minis div { background: #f3f6fd; border-radius: 8px; padding: 6px 8px; }
-.fr-minis span { display: block; color: #5a6482; font-size: 9px; }
-.fr-minis b { font-size: 12px; color: #1d3fae; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid #e6eaf5; vertical-align: top; }
-thead th { background: #1d3fae; color: #fff; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+.fr-page.wide { page: wide; }
+.fr-serif, h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif; }
+/* letterhead */
+.fr-lh { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 8px; border-bottom: 2.2pt solid #1d3fae; }
+.fr-lh .farm { font: 600 15pt/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #1d3fae; letter-spacing: .2px; }
+.fr-lh .farm small { display: block; font: 600 7.6pt/1.4 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #6b7390; margin-top: 2px; }
+.fr-lh .doc { text-align: right; font-size: 8.2pt; color: #4a5370; line-height: 1.5; }
+.fr-lh .doc b { display: block; font-size: 7.6pt; letter-spacing: 1.6px; text-transform: uppercase; color: #1d3fae; }
+.fr-lh + .fr-rule { border-top: .5pt solid #1d3fae; margin-top: 2px; }
+.fr-title { margin: 20px 0 3px; font-size: 22pt; font-weight: 500; line-height: 1.1; color: #111a33; letter-spacing: -.2px; }
+.fr-sub { color: #5a6380; font-size: 9.5pt; margin: 0 0 16px; }
+/* running header on the following pages */
+.fr-run { display: flex; justify-content: space-between; align-items: baseline; border-bottom: .75pt solid #1d3fae; padding-bottom: 4px; margin-bottom: 14px; font-size: 8pt; color: #5a6380; }
+.fr-run b { font: 600 10.5pt "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #1d3fae; }
+/* headline figures */
+.fr-figs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: .75pt solid #1b2233; border-bottom: .75pt solid #1b2233; margin-bottom: 6px; }
+.fr-figs > div { padding: 9px 12px 9px; border-left: .5pt solid #cfd4e2; }
+.fr-figs > div:first-child { border-left: 0; padding-left: 0; }
+.fr-figs span { display: block; font-size: 7.4pt; letter-spacing: 1.2px; text-transform: uppercase; color: #5a6380; font-weight: 600; }
+.fr-figs b { display: block; font: 600 17pt/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #111a33; margin-top: 2px; }
+.fr-figs em { display: block; font-style: normal; font-size: 7.8pt; color: #5a6380; margin-top: 1px; }
+.fr-figs.sm { border-top: 0; margin-bottom: 18px; }
+.fr-figs.sm b { font-size: 12.5pt; }
+.inc { color: ${INCOME} !important; } .exp { color: ${EXPENSE} !important; }
+.up { color: #1b7a43; font-weight: 700; } .down { color: #a3241f; font-weight: 700; }
+/* sections */
+h2 { font-size: 12.5pt; font-weight: 600; color: #111a33; margin: 18px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h2 small { font: 400 8pt "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #6b7390; }
+h2:first-child, .fr-run + h2 { margin-top: 0; }
+.fr-sec { break-inside: avoid; }
+.fr-sec.flow { break-inside: auto; }
+.fr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+/* tables: hairlines, no fills */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 3.2px 6px; text-align: left; vertical-align: baseline; }
+th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 7.3pt; letter-spacing: .9px; text-transform: uppercase; color: #5a6380; font-weight: 700; border-bottom: .75pt solid #1b2233; padding-bottom: 4px; }
 thead { display: table-header-group; }
-tbody tr:nth-child(even) td { background: #f6f8fd; }
+tbody td { border-bottom: .4pt solid #e3e6ee; }
 td.num, th.num { text-align: right; white-space: nowrap; }
-td.neg { color: #c0392b; }
-tfoot td { font-weight: 800; border-top: 2px solid #1d3fae; border-bottom: 0; color: #1d3fae; background: #fff; }
-tr.sub td { font-weight: 700; background: #eef2fc !important; }
+td.neg { color: #a3241f; }
+tfoot td { font-weight: 700; border-top: .75pt solid #1b2233; padding-top: 4px; }
 tr { break-inside: avoid; }
-.fr-key td:first-child { color: #3b4669; } .fr-key td.num { font-weight: 700; } .fr-key td.note { color: #7a849f; font-size: 9.5px; }
-.fr-tag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 6px; background: #fff1e0; color: #b35f0d; font-size: 8.5px; font-weight: 700; text-transform: uppercase; }
-.fr-note { color: #5a6482; font-size: 9.5px; margin: 6px 0 0; }
-.fr-foot { margin-top: 10px; color: #8a93ad; font-size: 9px; text-align: center; }
-.fr-card.flow { break-inside: auto; }
-.fr-list td, .fr-list th { font-size: 9.5px; padding: 3px 5px; }
+/* the statement */
+.fr-stmt td { border-bottom: 0; padding-top: 2.4px; padding-bottom: 2.4px; }
+.fr-stmt tr.hd td { font: 600 10.5pt "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; padding-top: 12px; color: #111a33; }
+.fr-stmt tr.hd:first-child td { padding-top: 2px; }
+.fr-stmt tr.grp td { font-weight: 600; color: #3a4360; padding-top: 6px; }
+.fr-stmt td.ind { padding-left: 14px; } .fr-stmt td.ind2 { padding-left: 26px; color: #3a4360; }
+.fr-stmt td.pc { color: #7a8299; font-size: 8.4pt; width: 13%; }
+.fr-stmt td.amt { width: 17%; }
+.fr-stmt tr.sub td.amt { border-top: .5pt solid #1b2233; }
+.fr-stmt tr.tot td { font-weight: 700; padding-top: 3px; }
+.fr-stmt tr.tot td.amt { border-top: .75pt solid #1b2233; }
+.fr-stmt tr.net td { font: 700 11.5pt "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; padding-top: 12px; }
+.fr-stmt tr.net td.amt { border-bottom: 2.4pt double #1b2233; padding-bottom: 2px; }
+.fr-tag { display: inline-block; margin-left: 5px; font-size: 6.8pt; letter-spacing: .8px; text-transform: uppercase; color: #6b7390; border: .5pt solid #b9bfd0; border-radius: 2px; padding: 0 3px; vertical-align: 1px; }
+.fr-key td:first-child { color: #2b3350; } .fr-key td.num { font-weight: 600; }
+.fr-key .note { color: #7a8299; font-size: 7.6pt; line-height: 1.3; }
+.fr-legend { font: 400 8pt "Segoe UI", Arial, sans-serif; color: #4a5370; }
+.fr-legend i { display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 12px; vertical-align: 0; }
+.fr-chart { margin: 2px 0 4px; }
+.fr-note { color: #6b7390; font-size: 7.8pt; margin: 6px 0 0; }
+.fr-end { margin-top: 18px; padding-top: 6px; border-top: .4pt solid #cfd4e2; color: #8a91a8; font-size: 7.4pt; display: flex; justify-content: space-between; }
+.fr-list td, .fr-list th { font-size: 8pt; padding-top: 2.4px; padding-bottom: 2.4px; }
+.fr-wide td, .fr-wide th { font-size: 7.8pt; padding-left: 4px; padding-right: 4px; }
 `;
-
-  /** Monthly income / expense bars as a fixed-size SVG for the printed report. */
-  function reportChart(months, last) {
-    const W = 700; const H = 210; const pad = { l: 52, r: 6, t: 10, b: 24 };
-    const iw = W - pad.l - pad.r; const ih = H - pad.t - pad.b;
-    const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expense)));
-    const step = niceStep(max / 4); const top = Math.ceil(max / step) * step;
-    const y = (v) => pad.t + ih - (v / top) * ih;
-    const gw = iw / 12; const bw = Math.min(20, gw * 0.32);
-    const short = (v) => (v >= 1e6 ? `$${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${+(v / 1e3).toFixed(0)}k` : `$${v}`);
-    const bar = (x, v, c) => (v ? `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="2.5" fill="${c}"/>` : '');
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, Arial, sans-serif">`;
-    for (let v = 0; v <= top + 1e-9; v += step) svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e6eaf5"/><text x="${pad.l - 7}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="#7a849f">${short(v)}</text>`;
-    months.forEach((m, i) => {
-      const cx = pad.l + gw * i + gw / 2;
-      svg += bar(cx - bw - 1, m.income, INCOME) + bar(cx + 1, m.expense, EXPENSE);
-      svg += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="${i <= last ? '#3b4669' : '#b5bccf'}">${monthName(i)}</text>`;
-    });
-    return svg + `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="#9aa6c8"/></svg>`;
+  /** The page frame: page size, and the running footer (farm, report, page n of m) in the page margin. */
+  function reportPageCSS(footLeft) {
+    const q = (t) => `"${String(t).replace(/[\\"]/g, '\\$&').replace(/[\n\r]/g, ' ')}"`;
+    const foot = `@bottom-left { content: ${q(footLeft)}; font: 7pt "Segoe UI", Arial, sans-serif; color: #8a91a8; vertical-align: top; padding-top: 6mm; }
+      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt "Segoe UI", Arial, sans-serif; color: #8a91a8; vertical-align: top; padding-top: 6mm; }`;
+    return `@page { ${foot} } @page wide { ${foot} }`;
   }
 
-  /** The whole year as a printable report: summary, chart, expense and income, monthly report, year end; plus the open list. */
-  function reportHTML(y, tab, current) {
+  /** Income / expense bars (months or years) as a fixed-size SVG for the printed report. */
+  function reportChart(items, opts = {}) {
+    const W = 700; const H = opts.height || 190; const pad = { l: 50, r: 4, t: 8, b: 22 };
+    const iw = W - pad.l - pad.r; const ih = H - pad.t - pad.b;
+    const max = Math.max(1, ...items.map((m) => Math.max(m.income, m.expense)));
+    const step = niceStep(max / 4); const top = Math.ceil(max / step) * step;
+    const y = (v) => pad.t + ih - (v / top) * ih;
+    const gw = iw / items.length; const bw = Math.min(16, gw * 0.3);
+    const short = (v) => (v >= 1e6 ? `$${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${+(v / 1e3).toFixed(0)}k` : `$${v}`);
+    const bar = (x, v, c) => (v > 0 ? `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" fill="${c}"/>` : '');
+    let svg = `<svg class="fr-chart" viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">`;
+    for (let v = step; v <= top + 1e-9; v += step) svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6ee" stroke-width=".7"/>`;
+    for (let v = 0; v <= top + 1e-9; v += step) svg += `<text x="${pad.l - 7}" y="${y(v) + 3.2}" text-anchor="end" font-size="8.5" fill="#7a8299">${short(v)}</text>`;
+    items.forEach((m, i) => {
+      const cx = pad.l + gw * i + gw / 2;
+      svg += bar(cx - bw - 0.8, m.income, INCOME) + bar(cx + 0.8, m.expense, EXPENSE);
+      svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="8.5" fill="${opts.dim && opts.dim(i) ? '#b8bdcc' : '#3a4360'}">${U.esc(opts.label(i))}</text>`;
+    });
+    return svg + `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="#1b2233" stroke-width=".8"/></svg>`;
+  }
+
+  /** Letterhead (first page) and running head (other pages) of the printed report. */
+  function reportHeads(docTitle, period) {
     const E = U.esc;
     const st = S.store.settings;
-    const last = lastMonth(y);
-    const farm = [st.farmName, st.farmNumber ? `#${st.farmNumber}` : ''].filter(Boolean).join('  ·  ');
+    const farm = st.farmName || 'SwineOS';
     const printed = U.fmtDT(new Date());
-    const run = (title) => `<div class="fr-run"><span>${E(title)}</span><span>${E(st.farmName || 'SwineOS')} · ${y}</span></div>`;
-    if (last < 0) {
-      return `<div class="fr-page"><div class="fr-band"><div><small>SwineOS · Finance report</small><h1>Income &amp; Expenses ${y}</h1><p>${E(farm)}</p></div></div><p style="margin-top:20px">Nothing recorded for ${y}.</p></div>`;
-    }
+    const lh = `<div class="fr-lh"><div class="farm">${E(farm)}<small>${E([st.farmNumber ? `Farm #${st.farmNumber}` : '', 'Barn finances'].filter(Boolean).join('  ·  '))}</small></div>
+      <div class="doc"><b>${E(docTitle)}</b>${E(period)}<br>Printed ${E(printed)}</div></div><div class="fr-rule"></div>`;
+    const run = (title) => `<div class="fr-run"><b>${E(title)}</b><span>${E(farm)} · ${E(period)}</span></div>`;
+    return { lh, run, farm, printed };
+  }
+
+  /** The whole year as a printed statement: summary and statement, month by month, year end and expense detail; plus the open list. */
+  function reportHTML(y, tab, current) {
+    const E = U.esc;
+    if (tab === 'history') return historyReportHTML(current);
+    const last = lastMonth(y);
+    const monthLong = (m) => new Date(Date.UTC(y, m, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    const period = last === 11 ? `January – December ${y}` : last >= 0 ? `January – ${monthLong(last)} ${y}` : String(y);
+    const H = reportHeads('Finance report', period);
+    if (last < 0) return `<section class="fr-page">${H.lh}<h1 class="fr-title">Income and Expenses ${y}</h1><p class="fr-sub">Nothing has been recorded for ${y}.</p></section>`;
     const s = summarize(y);
     const hasPrev = lastMonth(y - 1) >= 0;
     const p = hasPrev ? summarize(y - 1, last) : null;
-    const period = last === 11 ? `January – December ${y}` : `January – ${new Date(Date.UTC(y, last, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })} ${y} (year to date)`;
+    const vsLabel = last === 11 ? String(y - 1) : `${monthName(0)}–${monthName(last)} ${y - 1}`;
     const chg = (cur, prev, upGood) => {
       if (!p || !Number.isFinite(cur) || !Number.isFinite(prev) || !prev) return '';
       const d = (cur - prev) / Math.abs(prev);
       const good = (d > 0) === upGood;
-      return `<span class="${d === 0 ? '' : good ? 'up' : 'down'}">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.abs(d * 100).toFixed(1)}%</span> vs ${y - 1}`;
+      return `<span class="${d === 0 ? '' : good ? 'up' : 'down'}">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.abs(d * 100).toFixed(1)}%</span> vs ${E(vsLabel)}`;
     };
-    const kpi = (label, value, note, cls = '') => `<div class="fr-kpi ${cls}"><span>${E(label)}</span><b>${E(value || '—')}</b><em>${note || '&nbsp;'}</em></div>`;
-    const bars = (items, total, color) => {
-      if (!items.length) return '<p class="fr-note">Nothing recorded.</p>';
-      const max = Math.max(...items.map((x) => x.value));
-      return `<ul class="fr-bars">${items.map((x) => `<li><span class="l">${E(x.label)}${x.tag ? `<span class="fr-tag">${E(x.tag)}</span>` : ''}</span><span class="t"><span class="f" style="width:${Math.max(0.5, (x.value / max) * 100).toFixed(1)}%;background:${color}"></span></span><span class="v">${E(money(x.value, 0))}<small>${E(x.note || pct(x.value / total))}</small></span></li>`).join('')}</ul>`;
-    };
-    // expense types: the ten largest, the rest together
-    const topCats = s.byCat.slice(0, 10).map((c) => ({ label: c.name, value: c.total, tag: c.feed ? 'feed' : '' }));
-    const rest = s.byCat.slice(10);
-    if (rest.length) topCats.push({ label: `${rest.length} other types`, value: U.sum(rest.map((c) => c.total)) });
-    const streams = Object.entries(STREAMS).map(([k, x]) => ({ label: x.label, value: s.streams[k].total, note: `${n(s.streams[k].head)} head · ${pct(s.streams[k].total / s.income)}` })).filter((x) => x.value);
+    const fig = (label, value, note, cls = '') => `<div><span>${E(label)}</span><b class="${cls}">${E(value || '—')}</b><em>${note || '&nbsp;'}</em></div>`;
+    const fc = feedConvOf(y, last, s);
 
-    const page1 = `<section class="fr-page">
-      <div class="fr-band"><div><small>SwineOS · Finance report</small><h1>Income &amp; Expenses ${y}</h1><p>${E(farm)}</p></div>
-        <div class="fr-meta"><b>${E(period)}</b>Printed ${E(printed)}</div></div>
-      <div class="fr-kpis">
-        ${kpi('Balance', money(s.balance, 0), s.income ? `Profit ${pct(s.margin)} of income` : 'No income yet', s.balance >= 0 ? 'hero' : 'hero neg')}
-        ${kpi('Income', money(s.income, 0), chg(s.income, p && p.income, true) || `${n(s.nInc)} cheques`)}
-        ${kpi('Expenses', money(s.expense, 0), chg(s.expense, p && p.expense, false) || `${n(s.nExp)} bills`)}
-        ${kpi('Hogs shipped', n(s.shipped), chg(s.shipped, p && p.shipped, true) || 'Hog sales and cripples')}
-        ${kpi('Profit / hog', money(s.profitPerHog), chg(s.profitPerHog, p && p.profitPerHog, true))}
-        ${kpi('Feed cost / hog', money(s.feedPerHog), chg(s.feedPerHog, p && p.feedPerHog, false) || `${money(s.feedCost, 0)} feed in total`)}
-        ${(() => { const fc = feedConvOf(y, last, s); return kpi('Feed conversion', fc ? n(fc.live, 2) : '', fc ? E([fc.pounds ? 'live' : `${n(fc.carcass, 2)} carcass`, `${n(fc.perHog, 0)} kg feed / hog`, fc.upto < last ? `${monthName(0)}–${monthName(fc.upto)}` : ''].filter(Boolean).join(' · ')) : ''); })()}
+    // statement of income and expenses
+    const line = (label, amount, share, cls = '', lcls = 'ind', acls = '') => `<tr class="${cls}"><td class="${lcls}">${label}</td><td class="num pc">${share}</td><td class="num amt ${acls}">${amount}</td></tr>`;
+    const incLines = Object.entries(STREAMS).map(([k, x]) => ({ label: x.label, t: s.streams[k] })).filter((x) => x.t.total || x.t.head);
+    const feedCats = s.byCat.filter((c) => c.feed); const otherCats = s.byCat.filter((c) => !c.feed);
+    const catLines = (list) => list.map((c) => line(E(c.name), money(c.total), pct(c.total / s.expense), '', 'ind2')).join('');
+    const feedTotal = U.sum(feedCats.map((c) => c.total)); const otherTotal = U.sum(otherCats.map((c) => c.total));
+    const stmt = `<table class="fr-stmt"><tbody>
+      <tr class="hd"><td>Income</td><td class="num pc">% of income</td><td></td></tr>
+      ${incLines.map((x) => line(`${E(x.label)} <span class="fr-note">· ${n(x.t.head)} head</span>`, money(x.t.total), pct(x.t.total / s.income))).join('')}
+      ${line('Total income', money(s.income), '', 'tot', '', 'inc')}
+      <tr class="hd"><td>Expenses</td><td class="num pc">% of expenses</td><td></td></tr>
+      ${feedCats.length ? `<tr class="grp"><td class="ind">Feed</td><td></td><td></td></tr>${catLines(feedCats)}${line('Total feed', money(feedTotal), pct(feedTotal / s.expense), 'sub')}` : ''}
+      ${otherCats.length ? `<tr class="grp"><td class="ind">Operating</td><td></td><td></td></tr>${catLines(otherCats)}${line('Total operating', money(otherTotal), pct(otherTotal / s.expense), 'sub')}` : ''}
+      ${line('Total expenses', money(s.expense), '', 'tot', '', 'exp')}
+      ${line(s.balance >= 0 ? 'Balance (income less expenses)' : 'Loss (expenses more than income)', money(s.balance), s.income ? pct(s.margin) + ' of income' : '', 'net', '')}
+    </tbody></table>`;
+
+    const page1 = `<section class="fr-page">${H.lh}
+      <h1 class="fr-title">Income and Expenses ${y}</h1>
+      <p class="fr-sub">${E(period)}${last < 11 ? ' · year to date' : ''}${p ? ` · compared with the same months of ${y - 1}` : ''}</p>
+      <div class="fr-figs">
+        ${fig('Income', money(s.income, 0), chg(s.income, p && p.income, true) || `${n(s.nInc)} cheques`, 'inc')}
+        ${fig('Expenses', money(s.expense, 0), chg(s.expense, p && p.expense, false) || `${n(s.nExp)} bills`, 'exp')}
+        ${fig('Balance', money(s.balance, 0), s.income ? `${pct(s.margin)} of income` : '', s.balance < 0 ? 'exp' : '')}
+        ${fig('Profit / hog', money(s.profitPerHog), chg(s.profitPerHog, p && p.profitPerHog, true))}
       </div>
-      <div class="fr-card"><h2>Income and Expenses by month<span class="fr-legend"><i style="background:${INCOME}"></i>Income<i style="background:${EXPENSE}"></i>Expenses</span></h2>${reportChart(s.months, last)}</div>
-      <div class="fr-two">
-        <div class="fr-card"><h2>Expense<small>${E(money(s.expense, 0))} · ${n(s.nExp)} bills</small></h2>${bars(topCats, s.expense, EXPENSE)}</div>
-        <div class="fr-card"><h2>Income<small>${E(money(s.income, 0))} · ${n(s.nInc)} cheques</small></h2>${bars(streams, s.income, INCOME)}
-          <div class="fr-minis">
-            <div><span>Average $ / hog sold</span><b>${E(money(s.hog.perHog) || '—')}</b></div>
-            <div><span>Average weight</span><b>${Number.isFinite(s.hog.avgWt) ? E(n(s.hog.avgWt, 1)) + ' kg' : '—'}</b></div>
-            <div><span>Average index</span><b>${E(n(s.hog.index, 1) || '—')}</b></div>
-            <div><span>Average price</span><b>${s.hog.price ? E(money(s.hog.price, 3)) + '/kg' : '—'}</b></div>
-            <div><span>Income / sow / year</span><b>${s.sows ? E(money(s.incomePerSow, 0)) : '—'}</b></div>
-            <div><span>Hogs / sow / year</span><b>${s.sows ? E(n(s.shippedPerSow, 1)) : '—'}</b></div>
-          </div></div>
-      </div></section>`;
+      <div class="fr-figs sm">
+        ${fig('Hogs shipped', n(s.shipped), chg(s.shipped, p && p.shipped, true) || 'hog sales and cripples')}
+        ${fig('Feed cost / hog', money(s.feedPerHog), chg(s.feedPerHog, p && p.feedPerHog, false) || `${money(s.feedCost, 0)} feed`)}
+        ${fig('Feed conversion', fc ? n(fc.live, 2) : '', fc ? E([fc.pounds ? 'live' : `live · ${n(fc.carcass, 2)} carcass`, fc.upto < last ? `${monthName(0)}–${monthName(fc.upto)}` : ''].filter(Boolean).join(' · ')) : '')}
+        ${fig('Average $ / hog sold', money(s.hog.perHog), s.hog.price ? `${E(money(s.hog.price, 3))} / kg · ${Number.isFinite(s.hog.avgWt) ? E(n(s.hog.avgWt, 1)) + ' kg' : ''}` : '')}
+      </div>
+      <div class="fr-sec"><h2>Statement of income and expenses<small>${E(period)}</small></h2>${stmt}</div>
+    </section>`;
 
     const months = s.months.filter((m) => m.m <= last);
     const per = (a, b) => (b ? money(a / b) : '');
-    const monthRows = months.map((m) => `<tr><td>${monthName(m.m)}</td><td class="num">${money(m.income)}</td><td class="num">${money(m.expense)}</td><td class="num${m.income - m.expense < 0 ? ' neg' : ''}">${money(m.income - m.expense)}</td><td class="num">${n(m.shipped)}</td><td class="num">${per(m.income, m.shipped)}</td><td class="num">${per(m.expense, m.shipped)}</td><td class="num">${per(m.income - m.expense, m.shipped)}</td><td class="num">${m.idxHead ? n(m.idx / m.idxHead, 1) : ''}</td><td class="num">${m.wtHead ? n(m.wt / m.wtHead, 1) : ''}</td></tr>`).join('');
+    const monthRows = months.map((m) => `<tr><td>${monthLong(m.m)}</td><td class="num">${money(m.income)}</td><td class="num">${money(m.expense)}</td><td class="num${m.income - m.expense < 0 ? ' neg' : ''}">${money(m.income - m.expense)}</td><td class="num">${n(m.shipped)}</td><td class="num">${per(m.income, m.shipped)}</td><td class="num">${per(m.expense, m.shipped)}</td><td class="num">${per(m.income - m.expense, m.shipped)}</td><td class="num">${m.idxHead ? n(m.idx / m.idxHead, 1) : ''}</td><td class="num">${m.wtHead ? n(m.wt / m.wtHead, 1) : ''}</td></tr>`).join('');
     const ti = U.sum(months.map((m) => m.idx)); const tih = U.sum(months.map((m) => m.idxHead)); const tw = U.sum(months.map((m) => m.wt)); const twh = U.sum(months.map((m) => m.wtHead));
+    const page2 = `<section class="fr-page">${H.run('Month by month')}
+      <div class="fr-sec"><h2>Income and expenses by month<span class="fr-legend"><i style="background:${INCOME}"></i>Income<i style="background:${EXPENSE}"></i>Expenses</span></h2>
+        ${reportChart(s.months, { label: (i) => monthName(i), dim: (i) => i > last })}</div>
+      <div class="fr-sec"><h2>Monthly report<small>Hogs shipped = hog sales and cripples</small></h2>
+        <table><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Balance</th><th class="num">Hogs</th><th class="num">Income / hog</th><th class="num">Cost / hog</th><th class="num">Profit / hog</th><th class="num">Index</th><th class="num">Weight</th></tr></thead>
+        <tbody>${monthRows}</tbody>
+        <tfoot><tr><td>Total</td><td class="num inc">${money(s.income)}</td><td class="num exp">${money(s.expense)}</td><td class="num${s.balance < 0 ? ' neg' : ''}">${money(s.balance)}</td><td class="num">${n(s.shipped)}</td><td class="num">${per(s.income, s.shipped)}</td><td class="num">${per(s.expense, s.shipped)}</td><td class="num">${per(s.balance, s.shipped)}</td><td class="num">${tih ? n(ti / tih, 1) : ''}</td><td class="num">${twh ? n(tw / twh, 1) : ''}</td></tr></tfoot></table></div>
+    </section>`;
+
     const key = keyFigures(y, s);
     const half = Math.ceil(key.length / 2);
     const keyTable = (list) => `<table class="fr-key"><tbody>${list.map(([l, v, note]) => `<tr><td>${E(l)}${note ? `<div class="note">${E(note)}</div>` : ''}</td><td class="num">${E(v)}</td></tr>`).join('')}</tbody></table>`;
-    const page2 = `<section class="fr-page">${run('Monthly report and year end')}
-      <div class="fr-card"><h2>Monthly report<small>Hogs shipped = hog sales and cripples</small></h2>
-        <table><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Balance</th><th class="num">Hogs</th><th class="num">Income / hog</th><th class="num">Cost / hog</th><th class="num">Profit / hog</th><th class="num">Index</th><th class="num">Weight</th></tr></thead>
-        <tbody>${monthRows}</tbody>
-        <tfoot><tr><td>Total</td><td class="num">${money(s.income)}</td><td class="num">${money(s.expense)}</td><td class="num">${money(s.balance)}</td><td class="num">${n(s.shipped)}</td><td class="num">${per(s.income, s.shipped)}</td><td class="num">${per(s.expense, s.shipped)}</td><td class="num">${per(s.balance, s.shipped)}</td><td class="num">${tih ? n(ti / tih, 1) : ''}</td><td class="num">${twh ? n(tw / twh, 1) : ''}</td></tr></tfoot></table></div>
-      <div class="fr-card"><h2>Year end ${y}${last < 11 ? `<small>${E(period)}</small>` : ''}</h2><div class="fr-two">${keyTable(key.slice(0, half))}${keyTable(key.slice(half))}</div></div>
-    </section>`;
-
     const catRows = [...s.byCat].sort((a, b) => a.code - b.code);
-    const sub = (label, list) => { const t = U.sum(list.map((c) => c.total)); return `<tr class="sub"><td></td><td>${E(label)}</td><td></td><td class="num">${money(t)}</td><td></td><td class="num">${pct(t / s.expense)}</td><td class="num">${s.shipped ? money(t / s.shipped) : ''}</td></tr>`; };
-    const totHead = U.sum(Object.values(s.streams).map((t) => t.head));
-    const page3 = `<section class="fr-page">${run('Income and expenses by type')}
-      <div class="fr-card"><h2>Income</h2><table><thead><tr><th>Income</th><th class="num">Head</th><th class="num">Total $</th><th class="num">$ / head</th><th class="num">% of income</th></tr></thead><tbody>
-        ${Object.entries(STREAMS).map(([k, x]) => { const t = s.streams[k]; return `<tr><td>${E(x.label)}</td><td class="num">${n(t.head)}</td><td class="num">${money(t.total)}</td><td class="num">${t.head ? money(t.total / t.head) : ''}</td><td class="num">${pct(t.total / s.income)}</td></tr>`; }).join('')}
-        </tbody><tfoot><tr><td>Total income</td><td class="num">${n(totHead)}</td><td class="num">${money(s.income)}</td><td class="num">${totHead ? money(s.income / totHead) : ''}</td><td class="num">100.0%</td></tr></tfoot></table></div>
-      <div class="fr-card"><h2>Expenses by type</h2><table><thead><tr><th>Type</th><th>Expense</th><th>Quantity</th><th class="num">Total $</th><th>Average price</th><th class="num">% of exp.</th><th class="num">$ / hog</th></tr></thead><tbody>
+    const sub = (label, list) => { const t = U.sum(list.map((c) => c.total)); return `<tr><td></td><td>${E(label)}</td><td></td><td class="num">${money(t)}</td><td></td><td class="num">${pct(t / s.expense)}</td><td class="num">${s.shipped ? money(t / s.shipped) : ''}</td></tr>`; };
+    const page3 = `<section class="fr-page">${H.run('Year end')}
+      <div class="fr-sec"><h2>Year end ${y}${last < 11 ? `<small>${E(period)}</small>` : ''}</h2><div class="fr-two">${keyTable(key.slice(0, half))}${keyTable(key.slice(half))}</div></div>
+      <div class="fr-sec flow"><h2>Expenses by type<small>quantities and average prices</small></h2><table><thead><tr><th>Type</th><th>Expense</th><th>Quantity</th><th class="num">Total</th><th>Average price</th><th class="num">% of exp.</th><th class="num">$ / hog</th></tr></thead><tbody>
         ${catRows.map((c) => `<tr><td>${E(String(c.code || '–'))}</td><td>${E(c.name)}${c.feed ? '<span class="fr-tag">feed</span>' : ''}</td><td>${E(unitsOf(c))}</td><td class="num">${money(c.total)}</td><td>${E(perUnitOf(c))}</td><td class="num">${pct(c.total / s.expense)}</td><td class="num">${s.shipped ? money(c.total / s.shipped) : ''}</td></tr>`).join('')}
-        </tbody><tfoot>${sub('Feed', catRows.filter((c) => c.feed))}${sub('Other expenses', catRows.filter((c) => !c.feed))}${sub('Total expenses', catRows)}</tfoot></table></div>
-      <p class="fr-foot">SwineOS · ${E(farm)} · printed ${E(printed)}</p>
+        </tbody><tfoot>${sub('Feed', catRows.filter((c) => c.feed))}${sub('Operating', catRows.filter((c) => !c.feed))}${sub('Total expenses', catRows)}</tfoot></table></div>
+      <div class="fr-end"><span>Prepared with SwineOS from the barn's own records</span><span>${E(H.farm)} · printed ${E(H.printed)}</span></div>
     </section>`;
 
     // the list open on the Expenses or Income tab, as filtered there
@@ -1355,17 +1391,56 @@ tr { break-inside: avoid; }
       if (tbl) {
         tbl.className = 'fr-list';
         U.$$('td', tbl).forEach((td) => { if (td.style.textAlign === 'right') { td.removeAttribute('style'); td.className = 'num'; } });
-        page4 = `<section class="fr-page">${run(current.printTitle || 'List')}<div class="fr-card flow"><h2>${E(current.printTitle || '')}<small>${U.$$('tbody tr', tbl).length} records</small></h2>${tbl.outerHTML}</div></section>`;
+        page4 = `<section class="fr-page">${H.run(current.printTitle || 'List')}<div class="fr-sec flow"><h2>${E(current.printTitle || '')}<small>${U.$$('tbody tr', tbl).length} records</small></h2>${tbl.outerHTML}</div></section>`;
       }
     }
     return page1 + page2 + page3 + page4;
   }
 
+  /** The History tab printed: every year on file, on a landscape page. */
+  function historyReportHTML(current) {
+    const E = U.esc;
+    const ys = years().filter((y) => lastMonth(y) >= 0);
+    const span = ys.length > 1 ? `${ys[0]} – ${ys[ys.length - 1]}` : String(ys[0] || '');
+    const H = reportHeads('Barn history', span);
+    if (!ys.length) return `<section class="fr-page">${H.lh}<h1 class="fr-title">Barn history</h1><p class="fr-sub">Nothing has been recorded yet.</p></section>`;
+    const rows = ys.map((y) => { const s = summarize(y); return { y, income: s.income, expense: s.expense, last: lastMonth(y) }; });
+    const tbl = current && current.printNode ? current.printNode() : null;
+    let table = '';
+    if (tbl) {
+      tbl.className = 'fr-wide';
+      U.$$('[tabindex],[title]', tbl).forEach((el) => { el.removeAttribute('tabindex'); el.removeAttribute('title'); });
+      table = tbl.outerHTML;
+    }
+    const inc = U.sum(rows.map((r) => r.income)); const exp = U.sum(rows.map((r) => r.expense));
+    const thisYear = +U.today().slice(0, 4);
+    return `<section class="fr-page wide">${H.lh}
+      <h1 class="fr-title">Barn history ${E(span)}</h1>
+      <p class="fr-sub">${ys.length} year${ys.length === 1 ? '' : 's'} on file · income and expenses by year</p>
+      <div class="fr-figs sm" style="border-top:.75pt solid #1b2233">
+        <div><span>Income</span><b class="inc">${E(money(inc, 0))}</b><em>all years</em></div>
+        <div><span>Expenses</span><b class="exp">${E(money(exp, 0))}</b><em>all years</em></div>
+        <div><span>Balance</span><b${inc - exp < 0 ? ' class="exp"' : ''}>${E(money(inc - exp, 0))}</b><em>${inc ? pct((inc - exp) / inc) + ' of income' : ''}</em></div>
+        <div><span>Years</span><b>${ys.length}</b><em>${E(span)}</em></div>
+      </div>
+      <div class="fr-sec"><h2>Income and expenses by year<span class="fr-legend"><i style="background:${INCOME}"></i>Income<i style="background:${EXPENSE}"></i>Expenses</span></h2>
+        ${reportChart(rows, { height: 170, label: (i) => (rows.length > 14 ? `'${String(rows[i].y).slice(2)}` : String(rows[i].y)), dim: (i) => rows[i].last < 11 && rows[i].y >= thisYear })}</div>
+    </section>
+    <section class="fr-page wide">${H.run('Year by year')}<div class="fr-sec flow"><h2>Year by year<small>newest first · hogs shipped = hog sales and cripples</small></h2>${table}</div>
+      <div class="fr-end"><span>Prepared with SwineOS from the barn's own records</span><span>${E(H.farm)} · printed ${E(H.printed)}</span></div></section>`;
+  }
+
+  /** The report as a whole HTML document, ready to print. */
+  function reportDoc(y, tab, current) {
+    const st = S.store.settings;
+    const title = tab === 'history' ? `Barn history${st.farmName ? ' - ' + st.farmName : ''}` : `Finance report ${y}${st.farmName ? ' - ' + st.farmName : ''}`;
+    const foot = `${st.farmName || 'SwineOS'}  ·  ${tab === 'history' ? 'Barn history' : `Finance report ${y}`}`;
+    return { title, html: `<!doctype html><html><head><meta charset="utf-8"><title>${U.esc(title)}</title><style>${REPORT_CSS}${reportPageCSS(foot)}</style></head><body>${reportHTML(y, tab, current)}</body></html>` };
+  }
+
   /** Print the finance report from a hidden frame; the print dialog's "Save as PDF" makes the PDF. */
   function printReport(y, tab, current) {
-    const st = S.store.settings;
-    const title = `Finance report ${y}${st.farmName ? ' - ' + st.farmName : ''}`;
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${U.esc(title)}</title><style>${REPORT_CSS}</style></head><body>${reportHTML(y, tab, current)}</body></html>`;
+    const { title, html } = reportDoc(y, tab, current);
     U.$$('iframe.fin-print-frame').forEach((f) => f.remove());
     const frame = h('iframe.fin-print-frame', { title: 'Finance report', 'aria-hidden': 'true', style: { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' } });
     document.body.appendChild(frame);
@@ -1511,7 +1586,7 @@ tr { break-inside: avoid; }
 
   const VIEWS = { overview: overviewView, history: historyView, exp: expensesView, inc: incomeView, year: yearEndView };
 
-  S.finance = { open, summarize, reportHTML, importDialog: (done) => importDialog(done || (() => {})),
+  S.finance = { open, summarize, reportHTML, reportDoc, importDialog: (done) => importDialog(done || (() => {})),
     // shared with the other royal blue screens (Moved to Finisher)
     kit: { money, n, num, ico, kpi, barList, filterBar, tableOf, datalist, moneyInput, dialogFoot, viewDialog, remove, changedLine, distinct, monthsIn } };
 })(window.SOS);
