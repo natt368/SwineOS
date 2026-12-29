@@ -751,6 +751,9 @@ button { cursor: pointer; }
 .fin-kpi.hero { background: var(--royal); }
 .fin-kpi.hero .fin-kpi-l, .fin-kpi.hero .fin-kpi-s { color: #d6e0ff; }
 .fin-kpi.hero .fin-kpi-v { color: #fff; }
+.fin-kpi.hero.neg { background: #9b1c1c; }
+/* the arrows under the green and red figures stay grey, so the figure's own colour does the talking */
+.fin-kpi.inc .fin-chg, .fin-kpi.exp .fin-chg { color: #5a6482; }
 .fin-kpis.sm { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .fin-kpis.sm .fin-kpi { box-shadow: none; border: 1px solid #d5ddf5; padding: 9px 12px; }
 .fin-kpis.sm .fin-kpi-v { font-size: 19px; }

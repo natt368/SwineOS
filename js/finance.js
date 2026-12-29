@@ -1142,8 +1142,8 @@
       ['Total health bonus', money(s.hog.bonusTotal)], ['Average health bonus / hog sold', money(s.hog.bonus, 4)], ['Average lean incentive / hog sold', money(s.hog.leanInc, 4)],
     ];
   }
-  const unitsOf = (c) => Object.entries(c.units).filter(([, q]) => q).map(([u, q]) => `${n(q, q % 1 ? 1 : 0)} ${u.toLowerCase()}`).join(' + ');
-  const perUnitOf = (c) => { const e = Object.entries(c.units).filter(([, q]) => q); return e.length === 1 ? `${money(c.total / e[0][1], c.total / e[0][1] < 10 ? 3 : 2)} / ${e[0][0].toLowerCase()}` : ''; };
+  const unitsOf = (c) => Object.entries(c.units).filter(([u, q]) => q && u).map(([u, q]) => `${n(q, q % 1 ? 1 : 0)} ${u.toLowerCase()}`).join(' + ');
+  const perUnitOf = (c) => { const e = Object.entries(c.units).filter(([u, q]) => q && u); return e.length === 1 ? `${money(c.total / e[0][1], c.total / e[0][1] < 10 ? 3 : 2)} / ${e[0][0].toLowerCase()}` : ''; };
 
   /* ---------- Year end (REPORT and Year End sheets) ---------- */
   function yearEndView(render) {
@@ -1193,7 +1193,7 @@ body { font: 9.6pt/1.45 "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sa
 .fr-page { break-after: page; }
 .fr-page:last-child { break-after: auto; }
 .fr-page.wide { page: wide; }
-.fr-serif, h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif; }
+h1, h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif; }
 /* letterhead */
 .fr-lh { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 8px; border-bottom: 2.2pt solid #1d3fae; }
 .fr-lh .farm { font: 600 15pt/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #1d3fae; letter-spacing: .2px; }
@@ -1216,11 +1216,12 @@ body { font: 9.6pt/1.45 "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sa
 .fr-figs.sm { border-top: 0; margin-bottom: 18px; }
 .fr-figs.sm b { font-size: 12.5pt; }
 .inc { color: ${INCOME} !important; } .exp { color: ${EXPENSE} !important; }
+.fr-figs b.inc + em span, .fr-figs b.exp + em span { color: #5a6380; }
 .up { color: #1b7a43; font-weight: 700; } .down { color: #a3241f; font-weight: 700; }
 /* sections */
 h2 { font-size: 12.5pt; font-weight: 600; color: #111a33; margin: 18px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 h2 small { font: 400 8pt "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #6b7390; }
-h2:first-child, .fr-run + h2 { margin-top: 0; }
+.fr-sec:first-of-type h2, .fr-run + .fr-sec h2 { margin-top: 0; }
 .fr-sec { break-inside: avoid; }
 .fr-sec.flow { break-inside: auto; }
 .fr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
@@ -1258,10 +1259,13 @@ tr { break-inside: avoid; }
 .fr-end { margin-top: 18px; padding-top: 6px; border-top: .4pt solid #cfd4e2; color: #8a91a8; font-size: 7.4pt; display: flex; justify-content: space-between; }
 .fr-list td, .fr-list th { font-size: 8pt; padding-top: 2.4px; padding-bottom: 2.4px; }
 .fr-wide td, .fr-wide th { font-size: 7.8pt; padding-left: 4px; padding-right: 4px; }
+.fr-wide thead th, .fr-wide thead th.num { white-space: normal; letter-spacing: .2px; vertical-align: bottom; }
+.fr-wide td:first-child { white-space: nowrap; }
 `;
   /** The page frame: page size, and the running footer (farm, report, page n of m) in the page margin. */
   function reportPageCSS(footLeft) {
-    const q = (t) => `"${String(t).replace(/[\\"]/g, '\\$&').replace(/[\n\r]/g, ' ')}"`;
+    // a CSS string: quotes and backslashes escaped, and < written as \3C so a name can never close the <style> element
+    const q = (t) => `"${String(t).replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C ').replace(/[\n\r]/g, ' ')}"`;
     const foot = `@bottom-left { content: ${q(footLeft)}; font: 7pt "Segoe UI", Arial, sans-serif; color: #8a91a8; vertical-align: top; padding-top: 6mm; }
       @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt "Segoe UI", Arial, sans-serif; color: #8a91a8; vertical-align: top; padding-top: 6mm; }`;
     return `@page { ${foot} } @page wide { ${foot} }`;
@@ -1321,6 +1325,7 @@ tr { break-inside: avoid; }
     };
     const fig = (label, value, note, cls = '') => `<div><span>${E(label)}</span><b class="${cls}">${E(value || '—')}</b><em>${note || '&nbsp;'}</em></div>`;
     const fc = feedConvOf(y, last, s);
+    const fcOk = !!fc && Number.isFinite(fc.live);
 
     // statement of income and expenses
     const line = (label, amount, share, cls = '', lcls = 'ind', acls = '') => `<tr class="${cls}"><td class="${lcls}">${label}</td><td class="num pc">${share}</td><td class="num amt ${acls}">${amount}</td></tr>`;
@@ -1336,23 +1341,24 @@ tr { break-inside: avoid; }
       ${feedCats.length ? `<tr class="grp"><td class="ind">Feed</td><td></td><td></td></tr>${catLines(feedCats)}${line('Total feed', money(feedTotal), pct(feedTotal / s.expense), 'sub')}` : ''}
       ${otherCats.length ? `<tr class="grp"><td class="ind">Operating</td><td></td><td></td></tr>${catLines(otherCats)}${line('Total operating', money(otherTotal), pct(otherTotal / s.expense), 'sub')}` : ''}
       ${line('Total expenses', money(s.expense), '', 'tot', '', 'exp')}
-      ${line(s.balance >= 0 ? 'Balance (income less expenses)' : 'Loss (expenses more than income)', money(s.balance), s.income ? pct(s.margin) + ' of income' : '', 'net', '')}
+      ${s.balance >= 0 ? line('Balance (income less expenses)', money(s.balance), s.income ? pct(s.margin) + ' of income' : '', 'net', '')
+    : line('Loss (expenses more than income)', `(${money(-s.balance)})`, '', 'net', '', 'exp')}
     </tbody></table>`;
 
     const page1 = `<section class="fr-page">${H.lh}
       <h1 class="fr-title">Income and Expenses ${y}</h1>
-      <p class="fr-sub">${E(period)}${last < 11 ? ' · year to date' : ''}${p ? ` · compared with the same months of ${y - 1}` : ''}</p>
+      <p class="fr-sub">${E(period)}${last < 11 && y >= +U.today().slice(0, 4) ? ' · year to date' : ''}${p ? ` · compared with the same months of ${y - 1}` : ''}</p>
       <div class="fr-figs">
-        ${fig('Income', money(s.income, 0), chg(s.income, p && p.income, true) || `${n(s.nInc)} cheques`, 'inc')}
-        ${fig('Expenses', money(s.expense, 0), chg(s.expense, p && p.expense, false) || `${n(s.nExp)} bills`, 'exp')}
+        ${fig('Income', money(s.income, 0), chg(s.income, p && p.income, true) || `${n(s.nInc)} cheque${s.nInc === 1 ? '' : 's'}`, 'inc')}
+        ${fig('Expenses', money(s.expense, 0), chg(s.expense, p && p.expense, false) || `${n(s.nExp)} bill${s.nExp === 1 ? '' : 's'}`, 'exp')}
         ${fig('Balance', money(s.balance, 0), s.income ? `${pct(s.margin)} of income` : '', s.balance < 0 ? 'exp' : '')}
         ${fig('Profit / hog', money(s.profitPerHog), chg(s.profitPerHog, p && p.profitPerHog, true))}
       </div>
       <div class="fr-figs sm">
         ${fig('Hogs shipped', n(s.shipped), chg(s.shipped, p && p.shipped, true) || 'hog sales and cripples')}
         ${fig('Feed cost / hog', money(s.feedPerHog), chg(s.feedPerHog, p && p.feedPerHog, false) || `${money(s.feedCost, 0)} feed`)}
-        ${fig('Feed conversion', fc ? n(fc.live, 2) : '', fc ? E([fc.pounds ? 'live' : `live · ${n(fc.carcass, 2)} carcass`, fc.upto < last ? `${monthName(0)}–${monthName(fc.upto)}` : ''].filter(Boolean).join(' · ')) : '')}
-        ${fig('Average $ / hog sold', money(s.hog.perHog), s.hog.price ? `${E(money(s.hog.price, 3))} / kg · ${Number.isFinite(s.hog.avgWt) ? E(n(s.hog.avgWt, 1)) + ' kg' : ''}` : '')}
+        ${fig('Feed conversion', fcOk ? n(fc.live, 2) : '', fcOk ? E(['live', !fc.pounds && Number.isFinite(fc.carcass) ? `${n(fc.carcass, 2)} carcass` : '', fc.upto < last ? `${monthName(0)}–${monthName(fc.upto)}` : ''].filter(Boolean).join(' · ')) : '')}
+        ${fig('Average $ / hog sold', money(s.hog.perHog), E([s.hog.price ? `${money(s.hog.price, 3)} / kg` : '', Number.isFinite(s.hog.avgWt) ? `${n(s.hog.avgWt, 1)} kg` : ''].filter(Boolean).join(' · ')))}
       </div>
       <div class="fr-sec"><h2>Statement of income and expenses<small>${E(period)}</small></h2>${stmt}</div>
     </section>`;
@@ -1424,9 +1430,8 @@ tr { break-inside: avoid; }
         <div><span>Years</span><b>${ys.length}</b><em>${E(span)}</em></div>
       </div>
       <div class="fr-sec"><h2>Income and expenses by year<span class="fr-legend"><i style="background:${INCOME}"></i>Income<i style="background:${EXPENSE}"></i>Expenses</span></h2>
-        ${reportChart(rows, { height: 170, label: (i) => (rows.length > 14 ? `'${String(rows[i].y).slice(2)}` : String(rows[i].y)), dim: (i) => rows[i].last < 11 && rows[i].y >= thisYear })}</div>
-    </section>
-    <section class="fr-page wide">${H.run('Year by year')}<div class="fr-sec flow"><h2>Year by year<small>newest first · hogs shipped = hog sales and cripples</small></h2>${table}</div>
+        ${reportChart(rows, { height: 140, label: (i) => (rows.length > 14 ? `'${String(rows[i].y).slice(2)}` : String(rows[i].y)), dim: (i) => rows[i].last < 11 && rows[i].y >= thisYear })}</div>
+      <div class="fr-sec flow"><h2>Year by year<small>newest first · hogs shipped = hog sales and cripples</small></h2>${table}</div>
       <div class="fr-end"><span>Prepared with SwineOS from the barn's own records</span><span>${E(H.farm)} · printed ${E(H.printed)}</span></div></section>`;
   }
 
